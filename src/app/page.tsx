@@ -1,103 +1,133 @@
-import Image from "next/image";
+'use client'; 
 
-export default function Home() {
+import { useState } from 'react';
+import { ToolCard } from '@/components/ToolCard';
+import { Flame, Image, MessageSquare, Video } from 'lucide-react';
+
+// 1. 定义侧边栏分类数据
+const sidebarCategories = [
+  { id: 'hot-tools', name: '热门工具', icon: Flame },
+  { id: 'ai-image-tools', name: 'AI图像', icon: Image },
+  { id: 'ai-chat-tools', name: 'AI对话', icon: MessageSquare },
+  { id: 'ai-video-tools', name: 'AI视频', icon: Video },
+];
+
+// 2. 为工具数据添加 category 字段，方便未来筛选
+const aiTools = [
+  {
+    href: '/ai-image',
+    icon: '/icons/download.png', 
+    title: 'AI 绘画',
+    description: '根据文字描述生成高质量图片',
+    category: 'ai-image-tools',
+  },
+  {
+    href: '/ai-chat',
+    icon: '/icons/download.png',
+    title: 'AI 对话',
+    description: '与先进的语言模型进行对话',
+    category: 'ai-chat-tools',
+  },
+  // 你未来可以继续在这里添加更多工具
+];
+
+
+export default function Page() {
+  // 3. 使用 useState 管理当前激活的分类
+  const [activeCategory, setActiveCategory] = useState('ai-image-tools');
+
+  console.log('Is ToolCard a valid component?', ToolCard);
+  
+  // 4. 创建点击处理函数，实现平滑滚动
+  const handleCategoryClick = (targetId: string) => {
+    setActiveCategory(targetId);
+    const element = document.getElementById(targetId);
+    if (element) {
+      // scrollIntoView API 支持平滑滚动
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start', // 将元素的顶部与视口的顶部对齐
+      });
+    }
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="flex min-h-screen bg-gray-50">
+      {/* 左侧边栏 */}
+      <aside className="w-64 bg-white border-r border-gray-200 p-6 fixed h-full">
+        <h1 className="text-2xl font-bold text-gray-800 mb-8">AI 工具集</h1>
+        <nav>
+          <ul>
+            {sidebarCategories.map((category) => {
+              const Icon = category.icon;
+              return (
+              <li key={category.id}>
+                <button
+                  onClick={() => handleCategoryClick(category.id)}
+                  // 5. 动态添加类名以实现激活样式和动画
+                  className={`
+                    w-full text-left px-4 py-2.5 rounded-lg text-md 
+                    transition-all duration-300 ease-in-out flex items-center
+                    ${activeCategory === category.id 
+                      ? 'bg-blue-100 text-blue-700 font-bold shadow-sm' 
+                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-800'
+                    }
+                  `}
+                >
+                  <Icon className="mr-3 h-5 w-5 flex-shrink-0" />
+                  {category.name}
+                </button>
+              </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </aside>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+      {/* 右侧主内容区 */}
+      <main className="ml-64 flex-1 p-10">
+        {/* 未来可以为其他分类创建对应的 section */}
+        <section id="ai-image-tools" className="mb-12">
+          <div className="text-xl font-semibold text-gray-700 mb-4 scroll-mt-24 flex items-center">
+            <Image className="mr-1 h-6 w-6 flex-shrink-0" />
+            <p>AI图像</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+            {/* 这里可以只显示 AI 图像相关的工具 */}
+            {aiTools.filter(tool => tool.category === 'ai-image-tools').map((tool) => (
+              <ToolCard key={tool.href} {...tool} />
+            ))}
+            {/* 如果没有工具，可以显示一个提示 */}
+             {aiTools.filter(tool => tool.category === 'ai-image-tools').length === 0 && (
+                <p className="text-gray-500">暂无该分类下的工具。</p>
+            )}
+          </div>
+        </section>
+        
+        <section id="ai-chat-tools" className="mb-12">
+            <div className="text-xl font-semibold text-gray-700 mb-4 scroll-mt-24 flex items-center">
+              <MessageSquare className="mr-1 h-6 w-6 flex-shrink-0" />
+              <p>AI对话</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+               {aiTools.filter(tool => tool.category === 'ai-chat-tools').map((tool) => (
+                  <ToolCard key={tool.href} {...tool} />
+                ))}
+                {aiTools.filter(tool => tool.category === 'ai-chat-tools').length === 0 && (
+                    <p className="text-gray-500">暂无该分类下的工具。</p>
+                )}
+            </div>
+        </section>
+
+        <section id="ai-video-tools" className="mb-12">
+            <div className="text-xl font-semibold text-gray-700 mb-4 scroll-mt-24 flex items-center">
+              <Video className="mr-1 h-6 w-6 flex-shrink-0" />
+              <p>AI视频</p>
+            </div>
+            <p className="text-gray-500">敬请期待...</p>
+        </section>
+
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }
